@@ -1,0 +1,66 @@
+name: Build Unsigned iPadOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+
+jobs:
+  build-ipa:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build unsigned Release app + keyboard extension
+        run: |
+          xcodebuild \
+            -project ShellKeyboard.xcodeproj \
+            -scheme ShellKeyboard \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            clean build
+
+      - name: Verify embedded keyboard extension & package unsigned IPA
+        run: |
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/ShellKeyboard.app"
+          EXT_PATH="${APP_PATH}/PlugIns/ShellKeyboardExtension.appex"
+
+          test -d "${APP_PATH}"
+          test -d "${EXT_PATH}"
+          /usr/libexec/PlistBuddy -c "Print :NSExtension:NSExtensionPointIdentifier" "${EXT_PATH}/Info.plist" | grep -q "com.apple.keyboard-service"
+
+          rm -rf build/Payload build/ShellKeyboard.ipa
+          mkdir -p build/Payload
+          cp -R "${APP_PATH}" build/Payload/
+          rm -rf build/Payload/ShellKeyboard.app/_CodeSignature
+          rm -rf build/Payload/ShellKeyboard.app/PlugIns/ShellKeyboardExtension.appex/_CodeSignature
+
+          cd build
+          zip -r -y ShellKeyboard.ipa Payload
+          ls -lh ShellKeyboard.ipa
+
+      - name: Upload unsigned IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShellKeyboard-ipa
+          path: build/ShellKeyboard.ipa
+          retention-days: 30

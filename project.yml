@@ -1,0 +1,66 @@
+name: ShellKeyboard
+options:
+  bundleIdPrefix: com.shellkeyboard
+  deploymentTarget:
+    iOS: "16.0"
+  xcodeVersion: "16.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    SUPPORTS_MACCATALYST: NO
+    GENERATE_INFOPLIST_FILE: NO
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: ""
+
+targets:
+  ShellKeyboard:
+    type: application
+    platform: iOS
+    sources:
+      - path: Shared
+      - path: ShellKeyboardApp
+        excludes:
+          - Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.shellkeyboard.app
+        PRODUCT_NAME: ShellKeyboard
+        INFOPLIST_FILE: ShellKeyboardApp/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SKIP_INSTALL: NO
+    dependencies:
+      - target: ShellKeyboardExtension
+        embed: true
+
+  ShellKeyboardExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Shared
+      - path: ShellKeyboardExtension
+        excludes:
+          - Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.shellkeyboard.app.keyboard
+        PRODUCT_NAME: ShellKeyboardExtension
+        INFOPLIST_FILE: ShellKeyboardExtension/Info.plist
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+
+schemes:
+  ShellKeyboard:
+    build:
+      targets:
+        ShellKeyboard: all
+        ShellKeyboardExtension: all
+    run:
+      config: Debug
+    archive:
+      config: Release
