@@ -6,22 +6,28 @@ on:
       runner:
         description: "macOS runner label"
         required: false
-        default: "macos-15-intel"
+        default: "macos-latest"
         type: choice
         options:
-          - macos-15-intel
-          - macos-26-intel
           - macos-latest
           - macos-15
+          - macos-15-intel
+          - macos-26-intel
   push:
     branches:
       - main
+    paths:
+      - "Shared/**"
+      - "ShellKeyboardApp/**"
+      - "ShellKeyboardExtension/**"
+      - "project.yml"
+      - ".github/workflows/build-ipa.yml"
     tags:
       - "v*"
 
 jobs:
   build-ipa:
-    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
 
     steps:
       - name: Checkout repository
