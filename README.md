@@ -13,14 +13,20 @@ iPad の「設定 ＞ 一般 ＞ キーボード」に追加して使える、**
 
 ---
 
-## Mac なしで iPad に入れる手順（GitHub Actions ＋ SideStore / AltStore）
+## Mac なしで iPad に入れる手順（Codemagic 無料枠 または GitHub Actions ＋ SideStore / AltStore）
 
-### 1. GitHub で未署名 `.ipa` をビルドする
+### 1A. Codemagic（おすすめ・月 500 分無料・待ち時間ほぼゼロ）で未署名 `.ipa` をビルドする
 
-1. GitHub で新しいリポジトリ（Public または Private）を作成し、このフォルダの中身をすべてアップロード（または `git push`）します。
-2. GitHub リポジトリ画面の **Actions** タブを開きます。
-3. 左メニューの **Build Unsigned iPadOS IPA** を選び、**Run workflow** を実行します（`main` ブランチへの push 時にも自動実行されます）。
-4. 完了後、ワークフロー結果の下部 **Artifacts** から **`ShellKeyboard-ipa`** をダウンロードして解凍すると、**`ShellKeyboard.ipa`** が取り出せます。
+1. [Codemagic](https://codemagic.io/) を開き、**Sign up / Log in with GitHub** で GitHub アカウントでログインします。
+2. **Add application** → GitHub を選択 → **`shell-keyboard-ipad`** を選び、プロジェクト種別は **iOS App**（`codemagic.yaml` を使用）を選択します。
+3. **Start new build** → ワークフロー **`Build Unsigned iPadOS IPA` (`ios-unsigned-ipa`)** を選んでビルドを開始します（約 2〜3 分で完了）。
+4. 完了後、画面の **Artifacts** から **`ShellKeyboard.ipa`** を直接ダウンロードします（ZIP 解凍不要）。
+
+### 1B. GitHub Actions で未署名 `.ipa` をビルドする（予備）
+
+1. GitHub リポジトリ画面の **Actions** タブを開きます。
+2. 左メニューの **Build Unsigned iPadOS IPA** を選び、**Run workflow** を実行します（`main` ブランチへのソース更新時にも自動実行されます）。
+3. 完了後、ワークフロー結果の下部 **Artifacts** から **`ShellKeyboard-ipa`** をダウンロードして解凍すると、**`ShellKeyboard.ipa`** が取り出せます。
 
 ### 2. SideStore / AltStore で iPad にインストールする
 
